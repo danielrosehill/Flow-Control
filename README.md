@@ -20,6 +20,7 @@ repository: writing, research, campaigns, documentation.
 | `plan-sprint` | Opens the next sprint from queued items, writes a full sprint file (goal, evidence, done-when, targets with baselines, task lists per area or platform) for a fresh session to run, extends a sprint with another task list, and closes sprints. |
 | `ship-gate` | Decides when work ships: on your word, when listed items are done, on a date, or each change (release-to-test). Holds releases and keeps a waiting-to-ship list until the gate opens, then ships the sprint once. |
 | `release-policy` | Sets the repo's standing release policy from a template: **post-facto** (release each change, update your installed copy, test the real thing, fix forward) or **classic** (build and test locally, release what passed), or custom. Covers when to release and when not, version scheme and bump, release record with dates, QA order and sign-off. |
+| `resume-sprint` | Resume from sprint: finds the latest open sprint file in `planning/sprints/` (highest date or number prefix, nested folders included), reads it and its context, works out from git what is done, and carries on with the next phase, marking progress in the file. |
 | `next` | "What's next / where are we": brings the files up to date (done items, inbox), reports sprint progress and what's waiting to ship, and picks one next item. |
 
 ## Priorities decide placement
