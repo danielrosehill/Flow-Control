@@ -71,6 +71,23 @@ memory.
 > Back to the form validation.
 > ```
 
+## Task queue and documentation nudge
+
+Absorbed task-queuer (Claude-Task-Queuer-Plugin) and document-nudge (Claude-Document-Nudge) on 2026-11-29. Both predate `capture`/`setup` and use their own `planning/` layouts, so pick one scaffold per repo: `setup` (inbox/backlog/sprints) or `init-queue` (`planning/tasks/in-queue/<category>/` spec files).
+
+| Item | What it does |
+| --- | --- |
+| `/flow-control:add-task` | File one task spec into `planning/tasks/in-queue/<category>/` |
+| `/flow-control:ingest-tasks` | Break a list into individual task specs and file each |
+| `/flow-control:voice-task` | Transcribe an audio file, then ingest the transcript as tasks |
+| `init-queue` (skill) | Scaffold the task-queue `planning/` tree (logs, bug-reports, project-decisions, tasks/{in-queue,holding,done}) |
+| `document-queue` (skill) | Describe the queue system in the repo's `CLAUDE.md` |
+| `task-curator` (agent) | Categorise and prioritise the queue, bucket related tasks, hand off to the repo's orchestration agent |
+| `/flow-control:nudge-install` | Idempotently install the documentation-nudge block (`nudge/snippet.md`) into `~/.claude/CLAUDE.md` |
+| `/flow-control:nudge-scaffold` | Seed `planning/{decisions,todo,sprints,handovers}` via `nudge/scaffold.sh` |
+
+Old READMEs and the nudge repo's own `planning/` tree are in `earlier/` (see `earlier/.manifest`).
+
 ## Install
 
 ```

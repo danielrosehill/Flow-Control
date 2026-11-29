@@ -1,0 +1,19 @@
+{
+  "name": "task-queuer",
+  "version": "1.1.0",
+  "description": "Claude Code plugin: repo-based task queueing system with categorisation and prioritisation. Scaffolds a planning/ folder, logs tasks, buckets them by category, and hands prioritised work off to the repo's orchestration agent.",
+  "author": {
+    "name": "Daniel Rosehill",
+    "url": "https://github.com/danielrosehill"
+  },
+  "repository": "https://github.com/danielrosehill/Claude-Task-Queuer-Plugin",
+  "license": "MIT",
+  "keywords": [
+    "task-management",
+    "queue",
+    "planning",
+    "repo-scaffold",
+    "orchestration",
+    "claude-code"
+  ]
+}

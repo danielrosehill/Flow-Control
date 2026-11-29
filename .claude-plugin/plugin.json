@@ -1,6 +1,6 @@
 {
   "name": "flow-control",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Stay in flow while the project keeps its structure. Capture intercepts ideas, requests and bugs you mention mid-thread, then triages them into the current or next sprint, the backlog or ideas, with a category and a priority, and goes back to the task in hand. Also sets up an in-repo planning scaffold, plans sprints, gates releases until the sprint is done, records a per-repo release policy (post-facto or classic QA templates), answers \"what's next\" and resumes the latest sprint in a fresh session. Works for code and non-code projects.",
   "author": {
     "name": "Daniel Rosehill",
@@ -18,6 +18,8 @@
     "planning",
     "release-gate",
     "flow",
-    "agentic-development"
+    "agentic-development",
+    "task-queue",
+    "documentation-nudge"
   ]
 }
