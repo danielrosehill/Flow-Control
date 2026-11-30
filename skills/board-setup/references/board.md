@@ -12,6 +12,7 @@ project-management/          (or the folder the repo's README names)
   in-progress/               being worked
   done/                      shipped, merged away or dropped (the Done: line says which)
   ledger.tsv                 optional: only when sprints are imported from an external source with IDs
+  batches.md                 optional: sprint-loop's work order (macro sprints grouped into batches), regenerated
 ```
 
 **The folder is the status.** Moving a file is the status change, always with `git mv` so history follows.

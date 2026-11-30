@@ -1,7 +1,7 @@
 ---
 name: sprint-loop
 argument-hint: "[release=auto|every|every:N|end]"
-description: Work the repo's sprint board autonomously - finish the current sprint, ship it, check for new sprints (pulling from the repo's own import source if it has one), start the next, and stop with a short success wrap-up when nothing is left. Takes an optional release cadence (default auto, the agent judges per project; every = a CI release per sprint; every:N; end). Use for "loop the sprints", "work through the sprints", "keep going until the board is empty", "autonomous sprint mode", "start on them", "release every sprint", or when the repo's CLAUDE.md says sprints run in a loop.
+description: Work the repo's sprint board autonomously - pull in new items from the repo's import source (e.g. transcribed voice notes), group them into macro sprints and batches before working any of them, then work and ship batch by batch, and stop with a short success wrap-up when nothing is left. Takes an optional release cadence (default auto, the agent judges per project; every = a CI release per sprint; every:N; end). Use for "loop the sprints", "work through the sprints", "keep going until the board is empty", "autonomous sprint mode", "start on them", "release every sprint", or when the repo's CLAUDE.md says sprints run in a loop.
 ---
 
 # Sprint loop
@@ -43,8 +43,9 @@ Where the agent has a native loop (Claude Code: the `loop` skill, the same as th
 `loop` skill with no interval (dynamic pacing) and this prompt, adjusted to the repo:
 
 ```
-Work the sprint board in project-management/ with flow-control:sprint-loop. Each wake-up: top up new sprints (the
-repo's import step, if any), finish what is in in-progress/, then the oldest todo/; commit and push each sprint; release
+Work the sprint board in project-management/ with flow-control:sprint-loop. Each wake-up: ingest new items (the
+repo's import step, if any), group todo/ into macro sprints and re-plan batches.md, finish what is in in-progress/,
+then the next batch; commit and push each sprint; release
 (CI green, release / deploy per CLAUDE.md) per release cadence <auto|every|every:N|end>, and always when the board
 is empty, then file the batch in done/. Park questions on the task as (waiting: ...).
 While CI or a release is running, arm a monitor for it and wait. Stop the loop, with the one-table wrap-up and a
@@ -57,32 +58,55 @@ rounds below in one session.
 
 ## Each round
 
-1. **Top up.** If the repo has an import step for sprints (a skill or script named in its `CLAUDE.md` or
-   `project-management/README.md`, e.g. pulling dictated notes), run it now. File what arrives with `add-sprint`,
-   folding continuations into open sprints (`update-sprint` / `merge-sprints`).
-2. **Pick.** Finish anything in `in-progress/` first, then the oldest file in `todo/`. A file in `in-progress/` with every
-   box ticked is committed and waiting for the next release: skip it. Except under cadence `every`, batch several
-   small sprints that touch the same area into one round when it saves a release; say which.
-3. **Work it.** `move-sprint` start, do the tasks, tick each one as the code lands. A task that needs the user's
+Ingest, group and batch come first, as one organising layer between intake and action: nothing is worked straight
+from the intake.
+
+1. **Ingest.** If the repo has an import step (a skill or script named in its `CLAUDE.md` or
+   `project-management/README.md`), run it now and pull in *everything* new before doing anything else. The usual
+   source is the user's notes store: a voice-notes service that transcribes dictated notes and exposes them over an
+   API or MCP (its address and credentials live in the repo's private config or the user's own context, never in
+   the sprint files or this skill). Copy each note in with `add-sprint` as its own file in `todo/`, verbatim text
+   kept, and add a ledger row per note ID so nothing is pulled twice. Don't group, edit or start anything yet.
+2. **Group into macro sprints.** Read every unstarted file in `todo/` (the new arrivals and what was already
+   queued) and group them by subject: the same screen, module, feature or bug area. Then:
+   - duplicates and continuations of one ask: `merge-sprints` into one;
+   - separate asks on one area that will land together: `merge-sprints` into one macro sprint, retitled for the
+     area ("Notes screen: search, sort and empty state"), every verbatim text kept;
+   - a continuation of something in `in-progress/`: `update-sprint` into that sprint, not a new one;
+   - a note that covers several unrelated areas: `split-sprint` first, then group the pieces;
+   - a macro sprint too big for one round (several days of work, or unrelated platforms): split it back.
+   Leave a lone item alone rather than force it into a group. Show the grouping once as a short table
+   (`Macro sprint | Absorbed | Area`), not per round.
+3. **Batch.** Order the macro sprints into batches, each one a unit of work that ends in a commit-and-push and is a
+   natural release point. Order by: fixes for bugs the user hit first, then dependencies (server before the app
+   that needs it), then priority, then age. Put macro sprints that touch the same area in the same batch. Write the
+   plan to `project-management/batches.md` (`## Batch 1` ... with the sprint IDs in work order, plus one line on
+   why); it is regenerated each time new items arrive and is the loop's work order after a compaction. Under
+   cadence `every`, each macro sprint is its own batch.
+   New items that arrive mid-loop are ingested and grouped the same way, then slotted into batches after the one in
+   progress; never reshuffle the batch being worked.
+4. **Pick.** Finish anything in `in-progress/` first, then the first sprint of the next batch in `batches.md`. A
+   file in `in-progress/` with every box ticked is committed and waiting for the next release: skip it.
+5. **Work it.** `move-sprint` start, do the tasks, tick each one as the code lands. A task that needs the user's
    decision (money, deleting data, something public, a genuinely ambiguous ask) is not a reason to stop the loop:
    leave it unticked with `(waiting: <question>)` and carry on with the rest.
-4. **Commit.** Commit and push each sprint as it lands, ticking its tasks, and move it on. Unless the cadence is
+6. **Commit.** Commit and push each sprint as it lands, ticking its tasks, and move it on. Unless the cadence is
    `every`, do not stop to wait for CI or cut a release per sprint: small sprints go out together.
-5. **Release by cadence.** Cut a release (wait for CI, fix failures, release / deploy the way the repo ships):
+7. **Release by cadence.** Cut a release (wait for CI, fix failures, release / deploy the way the repo ships):
    - `every`: after each sprint. Do not batch sprints into one round under this cadence.
    - `every:N`: once N sprints are unreleased.
    - `end`: only when the board is empty, or for a fix the user is waiting on.
-   - `auto`: when one of these is true, and say which in one line:
+   - `auto`: at the end of a batch by default, or earlier when one of these is true, and say which in one line:
      - the unreleased work adds up to a significant round (a new screen or module, several visible changes, a server
        change the app depends on);
      - something the user is actively waiting to try, or a fix for a bug they hit, is in the batch.
      No fixed count.
    Whatever the cadence, always release before stopping if anything is unreleased. Then `move-sprint` done on every sprint in the batch with the release tag.
-6. **Loop.** Back to 1. Mention the sprint you just finished in one line; no full report per round.
+8. **Loop.** Back to 1. Mention the sprint you just finished in one line; no full report per round.
 
 ## Stop
 
-Stop when a round finds nothing in `todo/` and nothing workable in `in-progress/` (only waiting items), after one
+Stop when a round finds nothing new to ingest, nothing in `todo/` and nothing workable in `in-progress/` (only waiting items), after one
 last top-up. If deferred items exist, end the wrap-up by offering `promote-deferred` (don't promote unasked). Also stop on a blocker that stops all work (CI broken in a way you cannot fix, credentials missing,
 the user says stop) and say what it is.
 
