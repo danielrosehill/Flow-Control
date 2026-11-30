@@ -87,6 +87,7 @@ folder is the status. Format: `skills/board-setup/references/board.md`.
 | `merge-sprints` | Combine sprints into one, keeping every task and verbatim text, de-duplicating overlaps |
 | `split-sprint` | Divide a sprint by area, priority or ship order into linked sprint files |
 | `sprint-loop` | Autonomous mode: finish a sprint, ship it, pull in new sprints, start the next; stops with a one-table wrap-up when the board is empty. Questions for you are parked on the task, not asked mid-loop |
+| `promote-deferred` | Once the board is clear, turn parked deferred items into new sprints (asks which, default all) and clear them from the deferred list |
 
 ## Task queue and documentation nudge
 

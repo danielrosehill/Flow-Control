@@ -26,7 +26,7 @@ ask between sprints. The user may keep adding sprints while it runs; the loop pi
 ## Stop
 
 Stop when a round finds nothing in `todo/` and nothing workable in `in-progress/` (only waiting items), after one
-last top-up. Also stop on a blocker that stops all work (CI broken in a way you cannot fix, credentials missing,
+last top-up. If deferred items exist, end the wrap-up by offering `promote-deferred` (don't promote unasked). Also stop on a blocker that stops all work (CI broken in a way you cannot fix, credentials missing,
 the user says stop) and say what it is.
 
 ## Wrap-up (once, at the end)
