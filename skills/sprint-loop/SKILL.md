@@ -8,6 +8,24 @@ description: Work the repo's sprint board autonomously - finish the current spri
 Runs the board from [../board-setup/references/board.md](../board-setup/references/board.md) without stopping to
 ask between sprints. The user may keep adding sprints while it runs; the loop picks them up.
 
+## Start it as the harness loop
+
+Where the agent has a native loop (Claude Code: the `loop` skill, the same as the user typing `/loop`), run this skill
+*inside* it, so the loop keeps waking up for CI, new sprints and releases instead of relying on one long turn. Invoke the
+`loop` skill with no interval (dynamic pacing) and this prompt, adjusted to the repo:
+
+```
+Work the sprint board in project-management/ with flow-control:sprint-loop. Each wake-up: top up new sprints (the
+repo's import step, if any), finish what is in in-progress/, then the oldest todo/; ship each round (commit, push,
+CI green, release / deploy per CLAUDE.md) and file the sprint in done/. Park questions on the task as (waiting: ...).
+While CI or a release is running, arm a monitor for it and wait. Stop the loop, with the one-table wrap-up and a
+push notification, when a top-up finds nothing new and only waiting items are left.
+```
+
+The board on disk (sprint files, ledger, tags) is the loop's memory: every wake-up, and every one after a context
+compaction, rebuilds its state from the files rather than from the conversation. Without a native loop, run the
+rounds below in one session.
+
 ## Each round
 
 1. **Top up.** If the repo has an import step for sprints (a skill or script named in its `CLAUDE.md` or
