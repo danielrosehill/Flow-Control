@@ -71,6 +71,22 @@ memory.
 > Back to the form validation.
 > ```
 
+## Sprint board
+
+Added 2026-11-30 (0.5.0). A third scaffold, for when you hand work over as **sprints** (a batch of asks at once,
+often dictated) and want each kept as given and moved across a board. `project-management/{todo,in-progress,done}/`,
+one markdown file per sprint (`<date>_<ID>_<slug>.md`: your words verbatim plus a distilled task checklist), and the
+folder is the status. Format: `skills/board-setup/references/board.md`.
+
+| Skill | What it does |
+| --- | --- |
+| `board-setup` | Scaffold the board (and an import ledger if sprints come from a source with IDs) and add a Sprints section to `CLAUDE.md`/`AGENTS.md` |
+| `add-sprint` | "Here's a sprint": file it in `todo/`, verbatim plus checklist; several at once; folds near-duplicates into the open sprint |
+| `update-sprint` | Add to a sprint (dated verbatim addition and new tasks), reword, tick or drop tasks |
+| `move-sprint` | Start / done / reopen with `git mv`, ticks and a `Done: <date>, <commit or tag>` line; sweep the board for sprints the code shows are finished |
+| `merge-sprints` | Combine sprints into one, keeping every task and verbatim text, de-duplicating overlaps |
+| `split-sprint` | Divide a sprint by area, priority or ship order into linked sprint files |
+
 ## Task queue and documentation nudge
 
 Absorbed task-queuer (Claude-Task-Queuer-Plugin) and document-nudge (Claude-Document-Nudge) on 2026-11-29. Both predate `capture`/`setup` and use their own `planning/` layouts, so pick one scaffold per repo: `setup` (inbox/backlog/sprints) or `init-queue` (`planning/tasks/in-queue/<category>/` spec files).
