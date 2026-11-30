@@ -16,8 +16,9 @@ Where the agent has a native loop (Claude Code: the `loop` skill, the same as th
 
 ```
 Work the sprint board in project-management/ with flow-control:sprint-loop. Each wake-up: top up new sprints (the
-repo's import step, if any), finish what is in in-progress/, then the oldest todo/; ship each round (commit, push,
-CI green, release / deploy per CLAUDE.md) and file the sprint in done/. Park questions on the task as (waiting: ...).
+repo's import step, if any), finish what is in in-progress/, then the oldest todo/; commit and push each sprint; release
+(CI green, release / deploy per CLAUDE.md) only when the batch is worth it or the board is empty, then file the
+batch in done/. Park questions on the task as (waiting: ...).
 While CI or a release is running, arm a monitor for it and wait. Stop the loop, with the one-table wrap-up and a
 push notification, when a top-up finds nothing new and only waiting items are left.
 ```
@@ -31,15 +32,22 @@ rounds below in one session.
 1. **Top up.** If the repo has an import step for sprints (a skill or script named in its `CLAUDE.md` or
    `project-management/README.md`, e.g. pulling dictated notes), run it now. File what arrives with `add-sprint`,
    folding continuations into open sprints (`update-sprint` / `merge-sprints`).
-2. **Pick.** Finish anything in `in-progress/` first, then the oldest file in `todo/`. Batch several small sprints
+2. **Pick.** Finish anything in `in-progress/` first, then the oldest file in `todo/`. A file in `in-progress/` with every
+   box ticked is committed and waiting for the next release: skip it. Batch several small sprints
    that touch the same area into one round when it saves a release; say which.
 3. **Work it.** `move-sprint` start, do the tasks, tick each one as the code lands. A task that needs the user's
    decision (money, deleting data, something public, a genuinely ambiguous ask) is not a reason to stop the loop:
    leave it unticked with `(waiting: <question>)` and carry on with the rest.
-4. **Ship.** Commit, push, and release the way the repo ships (its CLAUDE.md or release skill); wait for CI and
-   fix failures before moving on. Then `move-sprint` done with the commit or release tag. Sprints with only
-   `(waiting: …)` items left stay in `in-progress/`.
-5. **Loop.** Back to 1. Mention the sprint you just finished in one line; no full report per round.
+4. **Commit, don't release yet.** Commit and push each sprint as it lands, ticking its tasks, and move it on. Do not
+   stop to wait for CI or cut a release per sprint: small sprints go out together.
+5. **Release by judgement.** Cut a release (wait for CI, fix failures, release / deploy the way the repo ships) when one
+   of these is true, and say which in one line:
+   - the board is empty (or only waiting items are left): always release before stopping;
+   - the unreleased work adds up to a significant round (a new screen or module, several visible changes, a server
+     change the app depends on);
+   - something the user is actively waiting to try, or a fix for a bug they hit, is in the batch.
+   No fixed count. Then `move-sprint` done on every sprint in the batch with the release tag.
+6. **Loop.** Back to 1. Mention the sprint you just finished in one line; no full report per round.
 
 ## Stop
 
