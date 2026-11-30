@@ -1,0 +1,41 @@
+---
+name: sprint-loop
+description: Work the repo's sprint board autonomously - finish the current sprint, ship it, check for new sprints (pulling from the repo's own import source if it has one), start the next, and stop with a short success wrap-up when nothing is left. Use for "loop the sprints", "work through the sprints", "keep going until the board is empty", "autonomous sprint mode", "start on them", or when the repo's CLAUDE.md says sprints run in a loop.
+---
+
+# Sprint loop
+
+Runs the board from [../board-setup/references/board.md](../board-setup/references/board.md) without stopping to
+ask between sprints. The user may keep adding sprints while it runs; the loop picks them up.
+
+## Each round
+
+1. **Top up.** If the repo has an import step for sprints (a skill or script named in its `CLAUDE.md` or
+   `project-management/README.md`, e.g. pulling dictated notes), run it now. File what arrives with `add-sprint`,
+   folding continuations into open sprints (`update-sprint` / `merge-sprints`).
+2. **Pick.** Finish anything in `in-progress/` first, then the oldest file in `todo/`. Batch several small sprints
+   that touch the same area into one round when it saves a release; say which.
+3. **Work it.** `move-sprint` start, do the tasks, tick each one as the code lands. A task that needs the user's
+   decision (money, deleting data, something public, a genuinely ambiguous ask) is not a reason to stop the loop:
+   leave it unticked with `(waiting: <question>)` and carry on with the rest.
+4. **Ship.** Commit, push, and release the way the repo ships (its CLAUDE.md or release skill); wait for CI and
+   fix failures before moving on. Then `move-sprint` done with the commit or release tag. Sprints with only
+   `(waiting: …)` items left stay in `in-progress/`.
+5. **Loop.** Back to 1. Mention the sprint you just finished in one line; no full report per round.
+
+## Stop
+
+Stop when a round finds nothing in `todo/` and nothing workable in `in-progress/` (only waiting items), after one
+last top-up. Also stop on a blocker that stops all work (CI broken in a way you cannot fix, credentials missing,
+the user says stop) and say what it is.
+
+## Wrap-up (once, at the end)
+
+```
+Sprint loop done: <n> sprints shipped in <releases>.
+| Sprint | Title | Shipped in |
+Waiting on you: <ID>: <question>   (one line each, or "nothing")
+Board: todo 0 · in progress <n> · done <n>
+```
+
+Keep it to that. The per-sprint detail lives in the sprint files.

@@ -86,6 +86,7 @@ folder is the status. Format: `skills/board-setup/references/board.md`.
 | `move-sprint` | Start / done / reopen with `git mv`, ticks and a `Done: <date>, <commit or tag>` line; sweep the board for sprints the code shows are finished |
 | `merge-sprints` | Combine sprints into one, keeping every task and verbatim text, de-duplicating overlaps |
 | `split-sprint` | Divide a sprint by area, priority or ship order into linked sprint files |
+| `sprint-loop` | Autonomous mode: finish a sprint, ship it, pull in new sprints, start the next; stops with a one-table wrap-up when the board is empty. Questions for you are parked on the task, not asked mid-loop |
 
 ## Task queue and documentation nudge
 
